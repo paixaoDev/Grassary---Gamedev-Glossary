@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grassary — Gamedev Glossary</title>
+  <style>
+    /* ─── Reset & Tokens ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #f7f8fa;
+      --surface:   #ffffff;
+      --border:    #e4e7ec;
+      --text:      #1a1d23;
+      --muted:     #6b7280;
+      --accent:    #2563eb;
+      --accent-lt: #eff6ff;
+      --radius:    10px;
+      --shadow:    0 1px 4px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.05);
+      --font:      'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ─── Header ─────────────────────────────────────────────────── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--accent);
+    }
+    .logo span { color: var(--text); }
+    .tagline {
+      font-size: .8rem;
+      color: var(--muted);
+      border-left: 1px solid var(--border);
+      padding-left: 12px;
+      margin-left: 4px;
+    }
+    .header-count {
+      margin-left: auto;
+      font-size: .78rem;
+      color: var(--muted);
+    }
+
+    /* ─── Main layout ─────────────────────────────────────────────── */
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+    }
+
+    /* ─── Search ──────────────────────────────────────────────────── */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 20px;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    #searchInput {
+      width: 100%;
+      padding: 13px 16px 13px 44px;
+      font-size: 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color .15s;
+      outline: none;
+      font-family: var(--font);
+    }
+    #searchInput:focus { border-color: var(--accent); }
+    #searchInput::placeholder { color: var(--muted); }
+
+    /* ─── Toolbar ─────────────────────────────────────────────────── */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .result-info {
+      font-size: .83rem;
+      color: var(--muted);
+      margin-right: auto;
+    }
+    .result-info strong { color: var(--text); }
+
+    /* Category filter pills */
+    .cat-filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .cat-pill {
+      padding: 5px 12px;
+      font-size: .78rem;
+      font-weight: 500;
+      border-radius: 99px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+    .cat-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .cat-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Sort & view controls */
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    select#sortSelect {
+      padding: 6px 10px;
+      font-size: .82rem;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-family: var(--font);
+      outline: none;
+    }
+    .view-btn {
+      width: 34px; height: 34px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      cursor: pointer;
+      color: var(--muted);
+      transition: all .15s;
+    }
+    .view-btn.active, .view-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ─── Grid ────────────────────────────────────────────────────── */
+    #termGrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    #termGrid.list-view {
+      grid-template-columns: 1fr;
+    }
+
+    /* ─── Card ────────────────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s, border-color .15s;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(0,0,0,.1);
+      border-color: var(--accent);
+    }
+
+    /* List view card */
+    #termGrid.list-view .card {
+      flex-direction: row;
+      align-items: stretch;
+    }
+    #termGrid.list-view .card-thumb {
+      width: 90px;
+      min-width: 90px;
+      height: auto;
+      aspect-ratio: unset;
+    }
+    #termGrid.list-view .card-body {
+      flex: 1;
+    }
+
+    .card-thumb {
+      aspect-ratio: 16/9;
+      background: var(--accent-lt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      overflow: hidden;
+      position: relative;
+    }
+    .card-thumb img,
+    .card-thumb video {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .card-thumb img.loaded,
+    .card-thumb video.loaded { display: block; }
+    .card-thumb .thumb-emoji { font-size: 2.2rem; user-select: none; }
+
+    .card-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-names { display: flex; flex-direction: column; gap: 1px; }
+    .card-name-en {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .card-name-pt {
+      font-size: .8rem;
+      color: var(--muted);
+    }
+    .card-cat {
+      display: inline-block;
+      padding: 3px 9px;
+      font-size: .7rem;
+      font-weight: 600;
+      border-radius: 99px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .card-desc {
+      font-size: .83rem;
+      color: var(--muted);
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    #termGrid.list-view .card-desc {
+      -webkit-line-clamp: 2;
+    }
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .tag {
+      font-size: .68rem;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .card-date {
+      font-size: .68rem;
+      color: #c0c4cc;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    /* Category colors */
+    .cat-vfx     { background: #fdf2ff; color: #9333ea; }
+    .cat-mec     { background: #fff7ed; color: #ea580c; }
+    .cat-audio   { background: #f0fdf4; color: #16a34a; }
+    .cat-ui      { background: #eff6ff; color: #2563eb; }
+    .cat-business{ background: #fff1f2; color: #e11d48; }
+    .cat-design  { background: #fefce8; color: #ca8a04; }
+    .cat-code    { background: #f0f9ff; color: #0284c7; }
+    .cat-network { background: #f5f3ff; color: #7c3aed; }
+
+    /* ─── Empty state ─────────────────────────────────────────────── */
+    #emptyState {
+      display: none;
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--muted);
+    }
+    #emptyState svg { margin-bottom: 16px; opacity: .4; }
+    #emptyState p { font-size: .95rem; }
+
+    /* ─── Infinite scroll sentinel ────────────────────────────────── */
+    #sentinel {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #loadingSpinner {
+      display: none;
+      gap: 6px;
+      align-items: center;
+    }
+    #loadingSpinner.visible { display: flex; }
+    .spin-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: .3;
+      animation: spinPulse 1s ease-in-out infinite;
+    }
+    .spin-dot:nth-child(2) { animation-delay: .15s; }
+    .spin-dot:nth-child(3) { animation-delay: .3s; }
+    @keyframes spinPulse {
+      0%, 100% { opacity: .3; transform: scale(.8); }
+      50%       { opacity: 1;  transform: scale(1.2); }
+    }
+
+    /* ─── Modal ───────────────────────────────────────────────────── */
+    #modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.45);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #modal.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border-radius: 14px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+      animation: modalIn .18s ease;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(.96) translateY(8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-media {
+      aspect-ratio: 16/9;
+      background: var(--accent-lt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      border-radius: 14px 14px 0 0;
+      overflow: hidden;
+    }
+    .modal-media img, .modal-media video, .modal-media iframe {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 14px 14px 0 0;
+    }
+    .modal-content {
+      padding: 24px 28px 28px;
+    }
+    .modal-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .modal-titles .modal-name-en {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+    .modal-titles .modal-name-pt {
+      font-size: .9rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .modal-close {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      color: var(--muted);
+      flex-shrink: 0;
+      font-size: 1.1rem;
+      transition: all .15s;
+    }
+    .modal-close:hover { background: var(--border); color: var(--text); }
+    .modal-desc {
+      font-size: .92rem;
+      line-height: 1.7;
+      color: var(--text);
+      margin-bottom: 18px;
+    }
+    .modal-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-meta-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .modal-meta-label {
+      font-size: .72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--muted);
+      min-width: 70px;
+    }
+    .modal-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .modal-ref {
+      font-size: .82rem;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .modal-ref:hover { text-decoration: underline; }
+
+    /* ─── Search highlight ────────────────────────────────────────── */
+    mark {
+      background: #fef9c3;
+      color: inherit;
+      border-radius: 3px;
+      padding: 0 1px;
+    }
+
+    /* ─── Responsive ──────────────────────────────────────────────── */
+    @media (max-width: 600px) {
+      header { flex-wrap: wrap; }
+      .tagline { display: none; }
+      main { padding: 16px 14px 48px; }
+      #termGrid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ─── Header ──────────────────────────────────────────────────────── -->
+<header>
+  <div class="logo">Grass<span>ary</span></div>
+  <div class="tagline">Gamedev Glossary · Glossário de Desenvolvimento de Jogos</div>
+  <div class="header-count" id="headerCount"></div>
+</header>
+
+<!-- ─── Page loader ──────────────────────────────────────────────────── -->
+<div id="pageLoader" style="display:flex;align-items:center;justify-content:center;min-height:60vh;gap:10px;flex-direction:column;">
+  <div style="display:flex;gap:6px;">
+    <div class="spin-dot"></div><div class="spin-dot"></div><div class="spin-dot"></div>
+  </div>
+  <p style="font-size:.85rem;color:var(--muted)">Carregando glossário…</p>
+</div>
+
+
+<!-- ─── Main ────────────────────────────────────────────────────────── -->
+<div id="mainContent" style="display:none;">
+<main>
+
+  <!-- Search -->
+  <div class="search-wrap">
+    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+    </svg>
+    <input id="searchInput" type="search" placeholder='Procure por um efeito, mecânica ou palavra... ex: "sombra ao dar dash"' autocomplete="off" />
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="result-info" id="resultInfo"></div>
+    <div class="cat-filters" id="catFilters"></div>
+    <div class="controls">
+      <select id="sortSelect">
+        <option value="name">Nome A–Z</option>
+        <option value="nameZ">Nome Z–A</option>
+        <option value="date">Mais recentes</option>
+        <option value="dateOld">Mais antigos</option>
+        <option value="cat">Categoria</option>
+      </select>
+      <button class="view-btn active" id="btnGrid" title="Grade" onclick="setView('grid')">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+          <rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/>
+          <rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/>
+        </svg>
+      </button>
+      <button class="view-btn" id="btnList" title="Lista" onclick="setView('list')">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+          <rect x="1" y="2" width="14" height="2" rx="1"/><rect x="1" y="7" width="14" height="2" rx="1"/>
+          <rect x="1" y="12" width="14" height="2" rx="1"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Grid -->
+  <div id="termGrid"></div>
+
+  <!-- Empty -->
+  <div id="emptyState">
+    <svg width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+    </svg>
+    <p>Nenhum termo encontrado para essa busca.<br/>Tente outras palavras-chave.</p>
+  </div>
+
+  <!-- Infinite scroll sentinel -->
+  <div id="sentinel">
+    <div id="loadingSpinner">
+      <div class="spin-dot"></div>
+      <div class="spin-dot"></div>
+      <div class="spin-dot"></div>
+    </div>
+  </div>
+</main>
+</div><!-- #mainContent -->
+
+<!-- ─── Modal ────────────────────────────────────────────────────────── -->
+<div id="modal" onclick="closeModal(event)">
+  <div class="modal-box">
+    <div class="modal-media" id="modalMedia"></div>
+    <div class="modal-content">
+      <div class="modal-top">
+        <div class="modal-titles">
+          <div class="modal-name-en" id="modalNameEn"></div>
+          <div class="modal-name-pt" id="modalNamePt"></div>
+        </div>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-desc" id="modalDesc"></div>
+      <div class="modal-meta" id="modalMeta"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// DATA — inline fallback + fetch override quando em HTTP
+// ═══════════════════════════════════════════════════════════════════
+
+// Dados embutidos: funcionam offline, file://, e no preview do Cowork.
+// Quando servido via HTTP (GitHub Pages), o fetch substitui por terms.json,
+// garantindo que contribuições via PR apareçam sem alterar o HTML.
+const TERMS_INLINE = [
+  { "id": 1, "nameEn": "Afterimage", "namePt": "Pós-imagem / Rastro de sombra", "category": "vfx", "emoji": "👻", "description": "Efeito visual que cria cópias semi-transparentes e desvanecentes do sprite do personagem logo após um movimento rápido, como um dash. Dá a sensação de velocidade extrema e é amplamente usado em jogos de ação e hack-n-slash. Normalmente implementado salvando posições anteriores do objeto e renderizando versões com alpha reduzido.", "tags": ["dash", "sombra", "rastro", "velocidade", "sprite", "alpha", "transparente", "ghost", "trail", "shadow effect"], "dateAdded": "2024-01-10", "refs": [{ "label": "Técnica no GDC", "url": "https://www.gdcvault.com" }] },
+  { "id": 2, "nameEn": "Screen Shake", "namePt": "Tremida de Tela", "category": "ui", "emoji": "📳", "description": "A câmera/tela vibra rapidamente por uma fração de segundo em resposta a um evento impactante (explosão, dano recebido, aterrissar de queda). É um dos pilares do 'game feel', ampliando a percepção de peso e impacto. Pode ser implementado deslocando aleatoriamente o viewport ou a câmera em magnitude decrescente.", "tags": ["câmera", "impacto", "juice", "feedback", "explosão", "dano", "hit", "vibração", "camera", "feel"], "dateAdded": "2024-01-12", "refs": [] },
+  { "id": 3, "nameEn": "Motion Blur", "namePt": "Desfoque de Movimento", "category": "vfx", "emoji": "💨", "description": "Borrão visual aplicado a objetos em movimento rápido, simulando a limitação do olho humano (ou da câmera) em capturar frames nítidos durante deslocamentos velozes. Pode ser feito via shader de velocidade por pixel (velocity buffer) ou por acumulação de frames.", "tags": ["velocidade", "borrao", "shader", "câmera", "movimento", "blur", "speed", "visual"], "dateAdded": "2024-01-14", "refs": [] },
+  { "id": 4, "nameEn": "Particle System", "namePt": "Sistema de Partículas", "category": "vfx", "emoji": "✨", "description": "Sistema que emite e gerencia grande quantidade de entidades visuais pequenas (partículas) para simular fenômenos como fogo, fumaça, faíscas, poeira e magia. Cada partícula tem propriedades como vida útil, velocidade, cor e tamanho que evoluem ao longo do tempo segundo regras configuráveis.", "tags": ["fogo", "fumaça", "faísca", "magia", "poeira", "emitter", "spawn", "efeito especial", "vfx", "sparks"], "dateAdded": "2024-01-15", "refs": [] },
+  { "id": 5, "nameEn": "Shader", "namePt": "Shader", "category": "vfx", "emoji": "🎨", "description": "Programa executado na GPU que determina como cada pixel ou vértice é renderizado. Permite criar efeitos como água, fogo, dissolução, outline, distorção de calor, cel-shading e praticamente qualquer efeito visual avançado. Shaders são escritos em linguagens como GLSL, HLSL ou WGSL.", "tags": ["gpu", "renderização", "glsl", "hlsl", "visual", "material", "efeito", "pixel", "vertex", "fragment"], "dateAdded": "2024-01-16", "refs": [] },
+  { "id": 6, "nameEn": "Outline Shader", "namePt": "Shader de Contorno", "category": "vfx", "emoji": "🖊️", "description": "Shader que desenha um contorno ao redor de um sprite ou mesh 3D. Muito usado para destacar personagens, inimigos selecionados ou itens interativos. Técnicas comuns incluem expandir o mesh invertido (rim), usar edge detection no post-processing ou desenhar um sprite ligeiramente maior com cor sólida atrás.", "tags": ["contorno", "borda", "highlight", "seleção", "cel shading", "toon", "cartoony", "silhouette"], "dateAdded": "2024-01-18", "refs": [] },
+  { "id": 7, "nameEn": "Hit Flash", "namePt": "Flash de Acerto", "category": "vfx", "emoji": "⚡", "description": "O sprite do personagem ou inimigo pisca brevemente em branco (ou outra cor) no momento de receber um golpe. Comunica imediatamente ao jogador que o dano foi aplicado. Implementado trocando o material para uma versão sólida por poucos frames e voltando ao original.", "tags": ["dano", "hit", "golpe", "feedback", "branco", "piscar", "invincibility", "iframes", "acerto"], "dateAdded": "2024-02-01", "refs": [] },
+  { "id": 8, "nameEn": "Chromatic Aberration", "namePt": "Aberração Cromática", "category": "vfx", "emoji": "🔴", "description": "Efeito de pós-processamento que separa os canais RGB da imagem ligeiramente, criando franjas coloridas nas bordas — imitando lentes de câmera baratas. Usado para sensação de trauma, impacto pesado, ambientes de horror ou estética lo-fi/retro.", "tags": ["rgb", "câmera", "lente", "impacto", "trauma", "horror", "post process", "cor", "distorção"], "dateAdded": "2024-02-05", "refs": [] },
+  { "id": 9, "nameEn": "Coyote Time", "namePt": "Tempo Coiote", "category": "mec", "emoji": "🐺", "description": "Janela de tempo após o personagem cair de uma plataforma durante a qual o pulo ainda é aceito, mesmo que tecnicamente esteja no ar. Vem do desenho Coiote & Papa-Léguas, onde o personagem continua correndo sobre o vazio por um momento. Melhora drasticamente a sensação de controle em platformers.", "tags": ["pulo", "plataforma", "janela", "tempo", "platformer", "jump", "cliff", "edge", "borda", "queda", "tolerância"], "dateAdded": "2024-01-10", "refs": [] },
+  { "id": 10, "nameEn": "Input Buffering", "namePt": "Buffer de Input", "category": "mec", "emoji": "🎮", "description": "Técnica que armazena entradas do jogador por um breve período (ex: 100-200ms) antes que a ação anterior termine, executando-a automaticamente assim que possível. Elimina a necessidade de timing perfeito e torna os controles mais responsivos e perdoadores.", "tags": ["input", "controle", "responsivo", "timing", "queue", "fila", "ação", "botão", "latência", "combo"], "dateAdded": "2024-01-11", "refs": [] },
+  { "id": 11, "nameEn": "Dash", "namePt": "Dash / Investida", "category": "mec", "emoji": "💨", "description": "Movimento rápido e direcionado que desloca o personagem em alta velocidade por uma distância fixa. Muito comum em roguelites, action RPGs e platformers. Frequentemente combinado com invincibility frames (iframes) durante a execução para criar janelas de esquiva.", "tags": ["movimento", "esquiva", "invincible", "iframes", "evade", "dodge", "blink", "teleporte curto", "corrida", "velocidade"], "dateAdded": "2024-01-12", "refs": [] },
+  { "id": 12, "nameEn": "Hitbox / Hurtbox", "namePt": "Hitbox / Hurtbox", "category": "mec", "emoji": "📦", "description": "Hitbox é a área do atacante que causa dano; Hurtbox é a área do alvo que pode receber dano. São volumes invisíveis (retângulos, círculos ou capsules) independentes do sprite visual, permitindo fine-tuning de colisão para sensação justa e responsiva.", "tags": ["colisão", "dano", "ataque", "área", "bounding box", "collision", "overlap", "trigger", "combat", "fighting"], "dateAdded": "2024-01-13", "refs": [] },
+  { "id": 13, "nameEn": "Knockback", "namePt": "Recuo / Empurrão", "category": "mec", "emoji": "💥", "description": "Força aplicada a um personagem quando recebe um golpe, empurrando-o na direção oposta ao atacante. Comunica fisicamente o impacto, cria espaço entre combatentes e pode ser usado estrategicamente. Amplitude e duração do knockback afetam muito o feel do combate.", "tags": ["empurrão", "força", "impacto", "recuo", "physics", "física", "combate", "hit", "stagger", "stunlock"], "dateAdded": "2024-01-15", "refs": [] },
+  { "id": 14, "nameEn": "Jump Buffer", "namePt": "Buffer de Pulo", "category": "mec", "emoji": "🦘", "description": "Similar ao input buffering, mas específico para pulos. Se o jogador pressionar pular levemente antes de tocar o chão, o pulo é registrado e executado assim que o personagem aterrissa. Evita frustração de 'apertei pular mas não funcionou'.", "tags": ["pulo", "jump", "input", "buffer", "tolerância", "platformer", "chão", "responsivo"], "dateAdded": "2024-01-16", "refs": [] },
+  { "id": 15, "nameEn": "Invincibility Frames", "namePt": "Frames de Invencibilidade", "category": "mec", "emoji": "🛡️", "description": "Janela de tempo após receber dano (ou durante certas ações como dash/roll) em que o personagem não pode ser atingido novamente. Previne burst de dano imediato, dá tempo de reação ao jogador e é fundamental em roguelites e souls-likes.", "tags": ["iframes", "invencível", "dano", "tempo", "imunidade", "dodge", "dash", "roll", "proteção", "colisão"], "dateAdded": "2024-01-17", "refs": [] },
+  { "id": 16, "nameEn": "Procedural Generation", "namePt": "Geração Procedural", "category": "mec", "emoji": "🎲", "description": "Criação de conteúdo do jogo (mapas, dungeons, itens, missões) de forma algorítmica em vez de manual. Garante alta rejogabilidade pois cada run/partida é diferente. Técnicas incluem BSP trees, cellular automata, Wave Function Collapse e ruído Perlin.", "tags": ["mapa", "dungeon", "roguelike", "aleatorio", "random", "geração", "procedural", "pcg", "level", "infinito"], "dateAdded": "2024-02-10", "refs": [] },
+  { "id": 17, "nameEn": "Music Ducking", "namePt": "Abaixamento de Música", "category": "audio", "emoji": "🎵", "description": "Técnica em que o volume da música de fundo é automaticamente reduzido quando sons importantes (diálogos, efeitos críticos) começam a tocar, e restaurado depois. Garante que informações auditivas importantes não sejam mascaradas pela trilha sonora.", "tags": ["volume", "música", "diálogo", "mix", "audio", "sidechain", "compressão", "trilha", "sfx", "cinematic"], "dateAdded": "2024-01-20", "refs": [] },
+  { "id": 18, "nameEn": "Adaptive Music", "namePt": "Música Adaptativa", "category": "audio", "emoji": "🎶", "description": "Sistema em que a trilha sonora muda dinamicamente em resposta ao estado do jogo (tensão, combat, exploração, perigo). Pode ser horizontal (crossfade entre layers) ou vertical (adicionando/removendo instrumentos). Cria imersão muito maior do que música estática.", "tags": ["trilha", "dinâmica", "combat", "tensão", "estado", "imersão", "layer", "fmod", "wwise", "interativa"], "dateAdded": "2024-01-22", "refs": [] },
+  { "id": 19, "nameEn": "Sound Design", "namePt": "Design de Som", "category": "audio", "emoji": "🔊", "description": "Processo de criação e escolha dos efeitos sonoros que compõem a identidade auditiva do jogo. Sons bem projetados reforçam o feedback de ações, constroem o universo sonoro e contribuem para o game feel tanto quanto os visuais.", "tags": ["sfx", "efeito sonoro", "feedback", "audio", "foley", "som ambiente", "immersão", "identidade"], "dateAdded": "2024-01-23", "refs": [] },
+  { "id": 20, "nameEn": "Juice / Game Feel", "namePt": "Juice / Sensação de Jogo", "category": "ui", "emoji": "🍊", "description": "Conjunto de refinamentos audiovisuais e de responsividade que fazem o jogo parecer vivo, satisfatório e prazeroso de jogar, mesmo sem adicionar novas mecânicas. Inclui screen shake, partículas, sons, animações exageradas, hit flash e feedback imediato para cada ação do jogador.", "tags": ["feedback", "satisfação", "polimento", "animação", "responsivo", "prazer", "impacto", "feel", "polish", "ui"], "dateAdded": "2024-01-10", "refs": [] },
+  { "id": 21, "nameEn": "Diegetic UI", "namePt": "UI Diegética", "category": "ui", "emoji": "🖥️", "description": "Interface que existe dentro do mundo do jogo e é percebida pelos personagens, não apenas pelo jogador. Exemplos: barra de vida como ferimento visível, munição mostrada na própria arma, mapas físicos segurados pelo personagem. Aumenta a imersão ao eliminar HUD artificial.", "tags": ["hud", "imersão", "interface", "mundo", "vida", "barra", "inventário", "360", "ui", "ux"], "dateAdded": "2024-01-25", "refs": [] },
+  { "id": 22, "nameEn": "Tooltips", "namePt": "Dicas Flutuantes", "category": "ui", "emoji": "💬", "description": "Pequenas janelas de informação exibidas ao passar o cursor ou segurar um botão sobre um elemento da UI. Essenciais em RPGs para exibir stats de itens, habilidades e mecânicas sem poluir a tela principal com texto constante.", "tags": ["informação", "item", "stat", "rpg", "hover", "cursor", "ajuda", "ux", "tooltip", "popup"], "dateAdded": "2024-02-03", "refs": [] },
+  { "id": 23, "nameEn": "Early Access", "namePt": "Acesso Antecipado", "category": "business", "emoji": "🚪", "description": "Modelo de lançamento em que o jogo é disponibilizado ao público pagante antes de atingir a versão final (1.0), permitindo ao estúdio coletar feedback real, gerar receita durante o desenvolvimento e construir comunidade. Muito comum na Steam. Exige comunicação transparente sobre o roadmap.", "tags": ["lançamento", "steam", "beta", "funding", "comunidade", "roadmap", "receita", "feedback", "early", "acesso"], "dateAdded": "2024-01-30", "refs": [] },
+  { "id": 24, "nameEn": "Game Loop (Marketing)", "namePt": "Loop do Jogo (Retenção)", "category": "business", "emoji": "🔄", "description": "Ciclo central de atividades que motiva o jogador a continuar jogando: ação → recompensa → progressão → nova ação. Analisar e otimizar o core loop é fundamental para retenção em jogos mobile e live service. Loops mal projetados levam a churn alto.", "tags": ["retenção", "monetização", "mobile", "live service", "engagement", "churn", "loop", "core", "progression"], "dateAdded": "2024-02-02", "refs": [] },
+  { "id": 25, "nameEn": "Wishlist Conversion", "namePt": "Conversão de Wishlist", "category": "business", "emoji": "❤️", "description": "Taxa de conversão de usuários que adicionaram o jogo à wishlist (lista de desejos) na Steam para compradores efetivos no lançamento. Uma boa wishlist de 50k+ no dia do lançamento pode garantir visibilidade nos algoritmos. Monitorada como KPI principal de campanhas de marketing pré-lançamento.", "tags": ["steam", "kpi", "lançamento", "marketing", "conversão", "taxa", "vendas", "algoritmo", "visibilidade"], "dateAdded": "2024-02-04", "refs": [] },
+  { "id": 26, "nameEn": "GDD (Game Design Document)", "namePt": "Documento de Design de Jogo", "category": "design", "emoji": "📄", "description": "Documento central que descreve a visão, mecânicas, narrativa, personagens, sistemas e referências visuais de um jogo. Serve como referência para toda a equipe durante o desenvolvimento. Pode variar de um one-pager informal a centenas de páginas detalhadas.", "tags": ["documentação", "design", "equipe", "referência", "planejamento", "visão", "mecânica", "narrativa", "processo"], "dateAdded": "2024-02-06", "refs": [] },
+  { "id": 27, "nameEn": "Entity Component System", "namePt": "Sistema Entidade-Componente", "category": "code", "emoji": "🧩", "description": "Padrão de arquitetura onde entidades são IDs sem lógica, componentes são dados puros (posição, saúde, sprite) e sistemas processam conjuntos de entidades que possuem determinados componentes. Favorece cache-friendliness, composição e performance em jogos com muitos objetos. Usado no Unity (DOTS) e Bevy.", "tags": ["ecs", "arquitetura", "unity", "dots", "bevy", "componente", "entidade", "sistema", "padrão", "performance"], "dateAdded": "2024-02-08", "refs": [] },
+  { "id": 28, "nameEn": "Delta Time", "namePt": "Delta Tempo", "category": "code", "emoji": "⏱️", "description": "Intervalo de tempo entre o frame atual e o anterior, usado para tornar movimentos e animações independentes do framerate. Sem delta time, um jogo rodando a 120fps movimentaria objetos o dobro da velocidade que a 60fps. Essencial para comportamento consistente em hardware variado.", "tags": ["framerate", "fps", "tempo", "frame", "movimento", "física", "velocidade", "consistência", "independente"], "dateAdded": "2024-02-09", "refs": [] },
+  { "id": 29, "nameEn": "Object Pooling", "namePt": "Pool de Objetos", "category": "code", "emoji": "♻️", "description": "Padrão de otimização que reutiliza objetos já alocados em memória em vez de destruir e criar novos constantemente. Muito importante para projéteis, partículas e inimigos em quantidade. Evita picos de garbage collection que causam stutters (engasgos) perceptíveis.", "tags": ["otimização", "memória", "performance", "gc", "garbage", "stutter", "projétil", "partícula", "pooling", "reutilizar"], "dateAdded": "2024-02-11", "refs": [] },
+  { "id": 30, "nameEn": "Pathfinding (A*)", "namePt": "Busca de Caminho (A*)", "category": "code", "emoji": "🗺️", "description": "Algoritmo que encontra o caminho mais curto entre dois pontos em um grafo ou grid, considerando obstáculos. A* (A-Star) é o mais utilizado em jogos por equilibrar precisão e performance usando uma heurística. Fundamental para IA de NPCs e inimigos que navegam pelo mapa.", "tags": ["ia", "npc", "inimigo", "mapa", "navegação", "algoritmo", "caminho", "grid", "pathfinding", "navmesh"], "dateAdded": "2024-02-12", "refs": [] },
+  { "id": 31, "nameEn": "Onboarding", "namePt": "Tutorial / Integração", "category": "design", "emoji": "🎓", "description": "Processo de ensinar ao jogador as mecânicas e controles do jogo de forma progressiva e não intrusiva. Bons onboardings integram o aprendizado ao gameplay ('just-in-time teaching') em vez de textos longos. Ruims onboardings são causa frequente de abandono precoce.", "tags": ["tutorial", "aprendizado", "mecânica", "first time", "ftue", "retenção", "ensino", "ux", "design", "introdução"], "dateAdded": "2024-02-14", "refs": [] },
+  { "id": 32, "nameEn": "Reward Loop", "namePt": "Loop de Recompensa", "category": "design", "emoji": "🏆", "description": "Ciclo de ação seguida de recompensa que reforça o comportamento do jogador. Pode ser imediato (som ao coletar moeda), de curto prazo (subir de nível) ou longo prazo (desbloquear conteúdo narrativo). Fundamentado em psicologia comportamental e é o núcleo de jogos de progressão.", "tags": ["recompensa", "progressão", "level up", "drop", "loot", "engajamento", "psicologia", "motivação", "xp", "sistema"], "dateAdded": "2024-02-15", "refs": [] },
+  { "id": 33, "nameEn": "Lag Compensation", "namePt": "Compensação de Lag", "category": "network", "emoji": "📡", "description": "Técnica em jogos multiplayer que faz o servidor 'voltar no tempo' para verificar colisões/hits considerando o ping de cada jogador. Sem ela, jogadores com alta latência não conseguiriam acertar alvos em movimento. Fundamental em shooters competitivos.", "tags": ["ping", "latência", "multiplayer", "servidor", "online", "hit", "rollback", "netcode", "sync", "rewind"], "dateAdded": "2024-02-16", "refs": [] },
+  { "id": 34, "nameEn": "Rollback Netcode", "namePt": "Netcode de Rollback", "category": "network", "emoji": "⏪", "description": "Modelo de netcode para jogos de luta e ação rápida onde cada cliente prevê as ações do outro jogador e avança a simulação localmente. Quando a previsão está errada, o jogo 'volta' (rollback) e refaz os frames com a informação correta. Resulta em experiência responsiva mesmo com latência.", "tags": ["luta", "fighting", "netcode", "online", "ping", "latência", "ggpo", "previsão", "sync", "rollback"], "dateAdded": "2024-02-17", "refs": [] }
+];
+
+let TERMS = [];
+
+async function loadTerms() {
+  showPageLoader(true);
+
+  // Se estiver em file://, usa os dados inline direto — sem tentar fetch
+  if (location.protocol === 'file:') {
+    TERMS = TERMS_INLINE;
+    showPageLoader(false);
+    return true;
+  }
+
+  // Em HTTP, tenta buscar o terms.json (GitHub Pages, servidor local, etc.)
+  // Se falhar, cai no fallback inline silenciosamente
+  try {
+    const res = await fetch("data/terms.json");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    TERMS = await res.json();
+  } catch (e) {
+    console.warn("fetch terms.json falhou, usando dados inline:", e);
+    TERMS = TERMS_INLINE;
+  }
+
+  showPageLoader(false);
+  return true;
+}
+
+function showPageLoader(on) {
+  document.getElementById("pageLoader").style.display = on ? "flex" : "none";
+  document.getElementById("mainContent").style.display = on ? "none" : "block";
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// CATEGORIES CONFIG
+// ═══════════════════════════════════════════════════════════════════
+const CATEGORIES = {
+  all:      { label: "Todos",        cls: "" },
+  vfx:      { label: "Efeitos Visuais", cls: "cat-vfx" },
+  mec:      { label: "Mecânicas",    cls: "cat-mec" },
+  audio:    { label: "Áudio",        cls: "cat-audio" },
+  ui:       { label: "UI / UX",      cls: "cat-ui" },
+  business: { label: "Negócio",      cls: "cat-business" },
+  design:   { label: "Design",       cls: "cat-design" },
+  code:     { label: "Programação",  cls: "cat-code" },
+  network:  { label: "Network",      cls: "cat-network" },
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════
+let state = {
+  query: "",
+  cat: "all",
+  sort: "name",
+  view: "grid",
+  // infinite scroll
+  cursor: 0,
+  batchSize: 12,
+  allLoaded: false,
+};
+let filtered = [];
+let scrollObserver = null;
+
+// ═══════════════════════════════════════════════════════════════════
+// SEARCH — semantic keyword matching
+// ═══════════════════════════════════════════════════════════════════
+
+/* Map of Portuguese/English synonyms/concepts to tags */
+const SYNONYM_MAP = {
+  "sombra":      ["afterimage", "shadow effect", "rastro", "trail", "ghost"],
+  "fantasma":    ["afterimage", "ghost", "trail"],
+  "rastro":      ["afterimage", "trail", "motion blur"],
+  "velocidade":  ["dash", "speed", "motion blur", "trail"],
+  "tremida":     ["screen shake", "vibração"],
+  "vibração":    ["screen shake"],
+  "poeira":      ["particle system", "particles"],
+  "fogo":        ["particle system", "fire"],
+  "magia":       ["particle system", "magic", "vfx"],
+  "pular":       ["jump", "pulo", "jump buffer", "coyote time"],
+  "plataforma":  ["platformer", "coyote time", "jump"],
+  "bordar":      ["outline shader", "borda", "contorno"],
+  "borda":       ["outline shader", "contorno"],
+  "contorno":    ["outline shader"],
+  "highlight":   ["outline shader", "hit flash"],
+  "piscar":      ["hit flash", "invincibility frames"],
+  "invencível":  ["invincibility frames", "iframes"],
+  "netcode":     ["rollback netcode", "lag compensation"],
+  "luta":        ["rollback netcode", "fighting"],
+  "latência":    ["lag compensation", "rollback netcode"],
+  "online":      ["multiplayer", "netcode", "lag compensation"],
+};
+
+function expandQuery(q) {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const expanded = new Set(words);
+  for (const w of words) {
+    for (const [key, syns] of Object.entries(SYNONYM_MAP)) {
+      if (key.includes(w) || w.includes(key)) {
+        syns.forEach(s => expanded.add(s));
+      }
+    }
+  }
+  return [...expanded];
+}
+
+function scoreterm(term, tokens) {
+  let score = 0;
+  const haystack = [
+    term.nameEn.toLowerCase(),
+    term.namePt.toLowerCase(),
+    term.description.toLowerCase(),
+    ...term.tags.map(t => t.toLowerCase()),
+    CATEGORIES[term.category]?.label.toLowerCase() || "",
+  ].join(" ");
+
+  for (const tok of tokens) {
+    if (term.nameEn.toLowerCase().includes(tok))      score += 10;
+    if (term.namePt.toLowerCase().includes(tok))      score += 8;
+    if (term.tags.some(t => t.toLowerCase().includes(tok))) score += 5;
+    if (term.description.toLowerCase().includes(tok)) score += 2;
+    if (CATEGORIES[term.category]?.label.toLowerCase().includes(tok)) score += 3;
+  }
+  return score;
+}
+
+function applyFilters() {
+  const tokens = state.query ? expandQuery(state.query) : [];
+
+  let results = TERMS.filter(t => {
+    if (state.cat !== "all" && t.category !== state.cat) return false;
+    if (!tokens.length) return true;
+    return scoreterm(t, tokens) > 0;
+  });
+
+  // Sort
+  if (state.query && tokens.length) {
+    results.sort((a, b) => scoreterm(b, tokens) - scoreterm(a, tokens));
+  } else {
+    results.sort((a, b) => {
+      if (state.sort === "name")    return a.nameEn.localeCompare(b.nameEn);
+      if (state.sort === "nameZ")   return b.nameEn.localeCompare(a.nameEn);
+      if (state.sort === "date")    return b.dateAdded.localeCompare(a.dateAdded);
+      if (state.sort === "dateOld") return a.dateAdded.localeCompare(b.dateAdded);
+      if (state.sort === "cat")     return a.category.localeCompare(b.category);
+      return 0;
+    });
+  }
+
+  filtered = results;
+  // Reset infinite scroll state
+  state.cursor = 0;
+  state.allLoaded = false;
+  document.getElementById("termGrid").innerHTML = "";
+  updateResultInfo();
+  loadNextBatch();
+  setupObserver();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// HIGHLIGHT
+// ═══════════════════════════════════════════════════════════════════
+function highlight(text, tokens) {
+  if (!tokens.length) return escHtml(text);
+  let out = escHtml(text);
+  for (const tok of tokens) {
+    if (!tok) continue;
+    const re = new RegExp(`(${tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+    out = out.replace(re, '<mark>$1</mark>');
+  }
+  return out;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// INFINITE SCROLL
+// ═══════════════════════════════════════════════════════════════════
+function updateResultInfo() {
+  const total = filtered.length;
+  const info = document.getElementById("resultInfo");
+  if (state.query) {
+    info.innerHTML = `<strong>${total}</strong> resultado${total !== 1 ? 's' : ''} para "<em>${escHtml(state.query)}</em>"`;
+  } else {
+    info.innerHTML = `<strong>${total}</strong> termo${total !== 1 ? 's' : ''}`;
+  }
+  document.getElementById("headerCount").textContent = `${TERMS.length} termos`;
+  document.getElementById("emptyState").style.display = total === 0 ? "block" : "none";
+}
+
+function loadNextBatch() {
+  if (state.allLoaded) return;
+  const tokens = state.query ? expandQuery(state.query) : [];
+  const batch = filtered.slice(state.cursor, state.cursor + state.batchSize);
+  if (!batch.length) { state.allLoaded = true; hideSpinner(); return; }
+
+  const grid = document.getElementById("termGrid");
+  batch.forEach(term => {
+    const cat = CATEGORIES[term.category] || { label: term.category, cls: "" };
+    const card = document.createElement("div");
+    card.className = "card";
+    card.onclick = () => openModal(term);
+
+    const descSnip = term.description.slice(0, 160) + (term.description.length > 160 ? "…" : "");
+    const tagHtml = term.tags.slice(0, 5).map(t =>
+      `<span class="tag">${highlight(t, tokens)}</span>`
+    ).join("");
+
+    card.innerHTML = `
+      <div class="card-thumb">
+        <span class="thumb-emoji">${term.emoji}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-header">
+          <div class="card-names">
+            <div class="card-name-en">${highlight(term.nameEn, tokens)}</div>
+            <div class="card-name-pt">${highlight(term.namePt, tokens)}</div>
+          </div>
+          <span class="card-cat ${cat.cls}">${cat.label}</span>
+        </div>
+        <div class="card-desc">${highlight(descSnip, tokens)}</div>
+        <div class="card-tags">${tagHtml}</div>
+        <div class="card-date">Adicionado em ${formatDate(term.dateAdded)}</div>
+      </div>`;
+    grid.appendChild(card);
+  });
+
+  state.cursor += batch.length;
+  if (state.cursor >= filtered.length) {
+    state.allLoaded = true;
+    hideSpinner();
+  }
+}
+
+function showSpinner() { document.getElementById("loadingSpinner").classList.add("visible"); }
+function hideSpinner() { document.getElementById("loadingSpinner").classList.remove("visible"); }
+
+function setupObserver() {
+  if (scrollObserver) scrollObserver.disconnect();
+  const sentinel = document.getElementById("sentinel");
+  scrollObserver = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting && !state.allLoaded) {
+      showSpinner();
+      // Small delay to show spinner naturally before painting cards
+      setTimeout(() => { loadNextBatch(); if (state.allLoaded) hideSpinner(); }, 180);
+    }
+  }, { rootMargin: "200px" });
+  scrollObserver.observe(sentinel);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════════════════════════════════
+function openModal(term) {
+  const cat = CATEGORIES[term.category] || { label: term.category, cls: "" };
+  document.getElementById("modalNameEn").textContent = term.nameEn;
+  document.getElementById("modalNamePt").textContent = term.namePt;
+  document.getElementById("modalDesc").textContent = term.description;
+
+  // Media
+  const media = document.getElementById("modalMedia");
+  media.innerHTML = `<span style="font-size:4rem">${term.emoji}</span>`;
+
+  // Meta
+  const meta = document.getElementById("modalMeta");
+  const tagsHtml = term.tags.map(t => `<span class="tag">${escHtml(t)}</span>`).join("");
+  const refsHtml = (term.refs || []).map(r => `<a class="modal-ref" href="${r.url}" target="_blank" rel="noopener">${escHtml(r.label)}</a>`).join(", ");
+
+  meta.innerHTML = `
+    <div class="modal-meta-row">
+      <span class="modal-meta-label">Categoria</span>
+      <span class="card-cat ${cat.cls}" style="font-size:.78rem">${cat.label}</span>
+    </div>
+    <div class="modal-meta-row">
+      <span class="modal-meta-label">Tags</span>
+      <div class="modal-tags">${tagsHtml}</div>
+    </div>
+    <div class="modal-meta-row">
+      <span class="modal-meta-label">Adicionado</span>
+      <span style="font-size:.82rem;color:var(--muted)">${formatDate(term.dateAdded)}</span>
+    </div>
+    ${refsHtml ? `<div class="modal-meta-row"><span class="modal-meta-label">Refs</span>${refsHtml}</div>` : ""}
+  `;
+
+  document.getElementById("modal").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById("modal") && !e.target.classList.contains("modal-close")) return;
+  document.getElementById("modal").classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal({}); e = null; e = { target: document.getElementById("modal") }; closeModal(e); });
+
+// ═══════════════════════════════════════════════════════════════════
+// VIEW
+// ═══════════════════════════════════════════════════════════════════
+function setView(v) {
+  state.view = v;
+  const grid = document.getElementById("termGrid");
+  grid.classList.toggle("list-view", v === "list");
+  document.getElementById("btnGrid").classList.toggle("active", v === "grid");
+  document.getElementById("btnList").classList.toggle("active", v === "list");
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════════════
+function formatDate(d) {
+  const [y, m, day] = d.split("-");
+  const months = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+  return `${parseInt(day)} ${months[parseInt(m)-1]} ${y}`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════
+async function init() {
+  const ok = await loadTerms();
+  if (!ok) return;
+
+  // Category pills
+  const cf = document.getElementById("catFilters");
+  Object.entries(CATEGORIES).forEach(([key, val]) => {
+    const pill = document.createElement("button");
+    pill.className = "cat-pill" + (key === "all" ? " active" : "");
+    pill.textContent = val.label;
+    pill.onclick = () => {
+      state.cat = key;
+      document.querySelectorAll(".cat-pill").forEach(p => p.classList.remove("active"));
+      pill.classList.add("active");
+      applyFilters();
+    };
+    cf.appendChild(pill);
+  });
+
+  // Search
+  let debounce;
+  document.getElementById("searchInput").addEventListener("input", e => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => { state.query = e.target.value.trim(); applyFilters(); }, 200);
+  });
+
+  // Sort
+  document.getElementById("sortSelect").addEventListener("change", e => {
+    state.sort = e.target.value;
+    applyFilters();
+  });
+
+  applyFilters();
+  setupObserver();
+}
+
+// Fix modal close — only close when clicking backdrop
+document.getElementById("modal").addEventListener("click", function(e) {
+  if (e.target === this) closeModal({target: this});
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    document.getElementById("modal").classList.remove("open");
+    document.body.style.overflow = "";
+  }
+});
+
+init();
+</script>
+</body>
+</html>
